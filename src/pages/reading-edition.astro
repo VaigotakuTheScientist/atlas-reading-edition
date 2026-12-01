@@ -1,0 +1,15 @@
+---
+import { sitePath } from '@/lib/site-path';
+import Default from '@/layouts/Default.astro';
+---
+<Default title="Reading edition" description="Source, credits, and licenses for this reading edition of the Atlas.">
+  <main class="mx-auto max-w-3xl px-6 py-16 text-gray-900">
+    <h1 class="text-4xl font-display">Reading edition</h1>
+    <div class="mt-8 space-y-5 text-lg leading-relaxed text-gray-700">
+      <p>This independent edition adapts the <a class="underline" href="https://ai-safety-atlas.com/">AI Safety Atlas</a> by Markov Grey, Charbel-Raphaël Segerie, and colleagues at the French Center for AI Safety (CeSIA).</p>
+      <p>The adaptation adds appearance settings, typography, and a dark palette inspired by <a class="underline" href="https://vaigotakuthescientist.github.io/retention-line/volume-1-chapter-1.html">Retention Line</a>.</p>
+      <p>Textbook content is available under <a class="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> unless otherwise credited. Figures retain their original source credits. The <a class="underline" href="https://github.com/markov-root/atlas/tree/cb63f6a4c86f1309a53545f534a8b176bcdc95b0">upstream source</a> is MIT-licensed. Read the <a class="underline" href={sitePath("/atlas-license.txt")}>full license and copyright notice</a>.</p>
+      <p>The Atlas team handles teaching, certification, and feedback submissions.</p>
+    </div>
+  </main>
+</Default>

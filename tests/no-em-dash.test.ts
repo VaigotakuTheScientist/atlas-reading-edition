@@ -44,6 +44,7 @@ const EXEMPT = new Set([
   'src/textbook-loader/transformer.edge-cases.test.ts',
   // Upstream legal text. This repo's house style does not govern a licence.
   'LICENSE',
+  'public/atlas-license.txt',
   // Quotes Turing 1950's printed title, "I.—COMPUTING MACHINERY AND INTELLIGENCE".
   'docs/tasks/0032-close-the-citation-metadata-tail-to-complete-coverage.md',
   // This file names the character in order to forbid it.

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import type { Chapter, Textbook } from '@/textbook-loader';
 import Default from "@/layouts/Default.astro"
 import Header from "@/components/Header.astro"
@@ -74,7 +75,7 @@ const firstChapterUrl = `/chapters/${textbook.version}/${textbook.chapters[0].sl
             </div>
 
             <!-- Right: Start reading CTA -->
-            <a href={firstChapterUrl} data-start-reading class="bg-white lg:rounded-tr-3xl lg:rounded-br-3xl flex items-center group hover:bg-gray-50 transition-colors">
+            <a href={sitePath(firstChapterUrl)} data-start-reading class="bg-white lg:rounded-tr-3xl lg:rounded-br-3xl flex items-center group hover:bg-gray-50 transition-colors">
                 <div class="w-full max-w-[40rem] px-6 py-12 lg:px-8 lg:py-16 relative">
                     <span class="absolute top-10 right-6 lg:hidden inline-flex items-center justify-center size-10 rounded-full bg-gray-300 group-hover:bg-blue-600 transition-colors">
                         <Icon name="tabler:arrow-right" class="size-5 text-gray-600 group-hover:text-white" />
@@ -149,7 +150,7 @@ const firstChapterUrl = `/chapters/${textbook.version}/${textbook.chapters[0].sl
                                     <div class="mb-6">
                                         <span class="text-sm font-medium text-gray-700">Chapter {chapter.number}</span>
                                         <h3 class="mt-1 text-xl lg:text-2xl font-semibold text-gray-900 font-display">
-                                            <a href={chapterUrl} class="hover:text-blue-600 transition-colors">{chapter.title}</a>
+                                            <a href={sitePath(chapterUrl)} class="hover:text-blue-600 transition-colors">{chapter.title}</a>
                                         </h3>
                                         {chapter.meta.description && (
                                             <p class="mt-2 text-sm text-gray-600">
@@ -167,7 +168,7 @@ const firstChapterUrl = `/chapters/${textbook.version}/${textbook.chapters[0].sl
                                     <div class="flex flex-col gap-2">
                                         {sections.map(section => (
                                             <a
-                                                href={`/chapters/${textbook.version}/${chapter.slug}/${section.slug}`}
+                                                href={sitePath(`/chapters/${textbook.version}/${chapter.slug}/${section.slug}`)}
                                                 class="flex items-center justify-between px-4 py-3 bg-white rounded-xl hover:bg-gray-50 transition-colors group"
                                             >
                                                 <div class="flex-1 min-w-0 flex items-center justify-between gap-4">

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import Default from "@/layouts/Default.astro";
 import Header from "@/components/Header.astro"
 import { Image } from "astro:assets";
@@ -97,7 +98,7 @@ function getChapterTitle(chapterNum: number) {
                 <Image
                     src={readerScreenshot}
                     alt="Atlas textbook reader showing a chapter on Socio-Technical Strategies"
-                    class="relative z-10 w-full h-auto rounded-xl shadow-2xl"
+                    class="reader-screenshot relative z-10 w-full h-auto rounded-xl shadow-2xl"
                     width={1200}
                 />
             </div>
@@ -146,7 +147,7 @@ function getChapterTitle(chapterNum: number) {
                             <span class="font-display text-2xl lg:text-4xl text-white/30">{index + 1}</span>
                             <div>
                                 <h3 class="font-display text-xl lg:text-2xl font-normal mb-4 leading-snug">
-                                    <a href={getChapterUrl(q.chapters[0])} class="hover:underline">{q.question}</a>
+                                    <a href={sitePath(getChapterUrl(q.chapters[0]))} class="hover:underline">{q.question}</a>
                                 </h3>
                                 <p class="text-sm text-white/70 leading-relaxed mb-6">
                                     {q.description}

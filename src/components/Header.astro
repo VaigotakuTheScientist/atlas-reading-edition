@@ -1,7 +1,9 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import { Icon } from "astro-icon/components";
 import Lockup from '@/components/brand/Lockup.astro';
 import VersionSelector from '@/components/VersionSelector.astro';
+import ReadingSettings from '@/components/ReadingSettings.astro';
 import SearchTrigger from '@/components/SearchTrigger.astro';
 import { getFirstChapterUrl } from '@/lib/textbooks';
 
@@ -18,12 +20,13 @@ const readUrl = await getFirstChapterUrl();
 <header class:list={["relative z-10", className]}>
   <nav aria-label="Global" class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
     <div class="flex lg:flex-1 items-center gap-4">
-      <a href="/" class="-m-1.5 p-1.5">
+      <a href={sitePath("/")} class="-m-1.5 p-1.5">
         <Lockup variant={variant} />
       </a>
       <VersionSelector variant={variant} class="hidden lg:block" />
     </div>
-    <div class="flex lg:hidden items-center gap-3">
+    <div class="flex lg:hidden items-center gap-4">
+      <ReadingSettings id="site-settings-mobile" compact />
       <SearchTrigger class:list={["-m-2.5 inline-flex items-center justify-center rounded-md p-2.5", isDark ? "text-white/80" : "text-gray-700"]}>
         <Icon name="tabler:search" class="size-5" />
       </SearchTrigger>
@@ -35,11 +38,11 @@ const readUrl = await getFirstChapterUrl();
       </button>
     </div>
     <div class="hidden lg:flex lg:gap-x-12">
-      <a href={readUrl} class:list={["text-sm/6 px-4 py-1.5 rounded-full", isDark ? "text-white hover:bg-white/10" : "text-gray-900 hover:bg-gray-100"]}>Read</a>
-      <a href="/teach" class:list={["text-sm/6 px-4 py-1.5 rounded-full", isDark ? "text-white hover:bg-white/10" : "text-gray-900 hover:bg-gray-100"]}>Teach</a>
-      <a href="/get-certified" class:list={["text-sm/6 px-4 py-1.5 rounded-full", isDark ? "text-white hover:bg-white/10" : "text-gray-900 hover:bg-gray-100"]}>Get certified</a>
+      <a href={sitePath(readUrl)} class:list={["text-sm/6 px-4 py-1.5 rounded-full", isDark ? "text-white hover:bg-white/10" : "text-gray-900 hover:bg-gray-100"]}>Read</a>
+      <a href={sitePath("/teach")} class:list={["text-sm/6 px-4 py-1.5 rounded-full", isDark ? "text-white hover:bg-white/10" : "text-gray-900 hover:bg-gray-100"]}>Teach</a>
+      <a href={sitePath("/get-certified")} class:list={["text-sm/6 px-4 py-1.5 rounded-full", isDark ? "text-white hover:bg-white/10" : "text-gray-900 hover:bg-gray-100"]}>Get certified</a>
     </div>
-    <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:pr-2">
+    <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:pr-2 gap-3">
       <SearchTrigger class:list={[
         "w-full max-w-xs flex items-center gap-2 px-3 h-9 rounded-full text-sm transition-colors",
         isDark
@@ -57,13 +60,14 @@ const readUrl = await getFirstChapterUrl();
           <span class="text-[10px]">⌘</span>K
         </kbd>
       </SearchTrigger>
+      <ReadingSettings id="site-settings" compact />
     </div>
   </nav>
   <div popover="auto" id="mobile-menu" class="lg:hidden fixed inset-x-0 !top-14 w-full !m-0 bg-white shadow-2xl rounded-2xl p-2 pb-4">
     <div class="px-2">
-      <a href={readUrl} class="block rounded-lg px-3 py-2 text-base/7 text-gray-900 hover:bg-gray-100">Read</a>
-      <a href="/teach" class="block rounded-lg px-3 py-2 text-base/7 text-gray-900 hover:bg-gray-100">Teach</a>
-      <a href="/get-certified" class="block rounded-lg px-3 py-2 text-base/7 text-gray-900 hover:bg-gray-100">Get certified</a>
+      <a href={sitePath(readUrl)} class="block rounded-lg px-3 py-2 text-base/7 text-gray-900 hover:bg-gray-100">Read</a>
+      <a href={sitePath("/teach")} class="block rounded-lg px-3 py-2 text-base/7 text-gray-900 hover:bg-gray-100">Teach</a>
+      <a href={sitePath("/get-certified")} class="block rounded-lg px-3 py-2 text-base/7 text-gray-900 hover:bg-gray-100">Get certified</a>
       <VersionSelector class="mt-2" />
     </div>
   </div>

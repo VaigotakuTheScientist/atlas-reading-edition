@@ -2,6 +2,7 @@
 import type { Node } from '@/textbook-loader/transformer';
 import type { InstanceCount } from '@/textbook-loader';
 import { Image } from 'astro:assets';
+import { publishedFigure } from '@/lib/published-media';
 import NodeRenderer from '@/components/NodeRenderer.astro';
 
 interface Props {
@@ -23,12 +24,16 @@ if (images[globKey]) {
 }
 
 const figureNumber = `Figure ${chapterNumber}.${instanceCount.inChapter}`;
+const published = publishedFigure(image);
 const isDev = import.meta.env.DEV;
 ---
 
 <figure class="border-l border-gray-300">
   {imageModule && <Image src={imageModule} alt="" />}
-  {!imageModule && isDev && (
+  {!imageModule && published && (
+    <img src={published.url} alt="" width={published.width} height={published.height} loading="lazy" decoding="async" />
+  )}
+  {!imageModule && !published && isDev && (
     <div class="pl-4 py-2 text-xs italic text-gray-500">
       [image not available locally - maintainer build with Google credentials populates src/assets/uc/]
     </div>

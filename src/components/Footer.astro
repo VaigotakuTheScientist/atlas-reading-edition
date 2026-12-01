@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import Lockup from './brand/Lockup.astro'
 import Button from './Button.astro'
 import Input from './Input.astro'
@@ -79,8 +80,8 @@ const readUrl = await getFirstChapterUrl();
                         <h3 class="font-semibold text-white mb-4">Navigation</h3>
                         <div class="flex flex-col gap-2">
                             <CardLink href={readUrl} variant="dark">Read</CardLink>
-                            <CardLink href="/teach" variant="dark">Teach</CardLink>
-                            <CardLink href="/get-certified" variant="dark">Get certified</CardLink>
+                            <CardLink href={sitePath("/teach")} variant="dark">Teach</CardLink>
+                            <CardLink href={sitePath("/get-certified")} variant="dark">Get certified</CardLink>
                         </div>
                     </div>
                     <div>
@@ -108,15 +109,16 @@ const readUrl = await getFirstChapterUrl();
         <div class="grid lg:grid-cols-2">
             <div class="flex justify-end">
                 <div class="w-full max-w-[40rem] px-6 py-6 lg:px-8">
+                    <p class="text-sm text-white/70"><a class="underline hover:text-white" href={sitePath("/reading-edition/")}>Reading edition credits</a></p>
                     <p class="text-sm text-white/50">Content licensed under <a class="underline hover:text-white transition-colors" href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a> unless otherwise noted.</p>
                 </div>
             </div>
             <div class="border-t lg:border-t-0 lg:border-l border-white/10">
                 <div class="w-full max-w-[40rem] px-6 py-6 lg:px-8 flex gap-6">
                     <a href="https://foreview.org" class="text-sm text-white/50 underline hover:text-white transition-colors">Site by Foreview</a>
-                    <a href="/bibliography" class="text-sm text-white/50 underline hover:text-white transition-colors">Bibliography</a>
-                    <a href="/brand" class="text-sm text-white/50 underline hover:text-white transition-colors">Brand</a>
-                    <a href="/privacy-policy" class="text-sm text-white/50 underline hover:text-white transition-colors">Privacy Policy</a>
+                    <a href={sitePath("/bibliography")} class="text-sm text-white/50 underline hover:text-white transition-colors">Bibliography</a>
+                    <a href={sitePath("/brand")} class="text-sm text-white/50 underline hover:text-white transition-colors">Brand</a>
+                    <a href={sitePath("/privacy-policy")} class="text-sm text-white/50 underline hover:text-white transition-colors">Privacy Policy</a>
                 </div>
             </div>
         </div>

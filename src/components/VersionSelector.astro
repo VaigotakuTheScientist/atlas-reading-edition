@@ -47,9 +47,10 @@ function formatVersion(v: string) {
 </select>
 
 <script>
+  import { sitePath } from '@/lib/site-path'
   document.querySelectorAll<HTMLSelectElement>('[data-version-selector]').forEach((select) => {
     select.addEventListener('change', () => {
-      window.location.href = `/read/${select.value}`
+      window.location.href = sitePath(`/read/${select.value}`)
     })
   })
 </script>

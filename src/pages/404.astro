@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import Default from "@/layouts/Default.astro";
 import Button from "@/components/Button.astro";
 import { Icon } from "astro-icon/components";
@@ -22,13 +23,13 @@ const readUrl = await getFirstChapterUrl();
             </Button>
         </div>
         <div class="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold">
-            <a href={readUrl} class="text-brand-600 hover:text-brand-500">
+            <a href={sitePath(readUrl)} class="text-brand-600 hover:text-brand-500">
                 Read <Icon name="tabler:arrow-right" class="size-4 inline" />
             </a>
-            <a href="/teach" class="text-brand-600 hover:text-brand-500">
+            <a href={sitePath("/teach")} class="text-brand-600 hover:text-brand-500">
                 Teach <Icon name="tabler:arrow-right" class="size-4 inline" />
             </a>
-            <a href="/get-certified" class="text-brand-600 hover:text-brand-500">
+            <a href={sitePath("/get-certified")} class="text-brand-600 hover:text-brand-500">
                 Get certified <Icon name="tabler:arrow-right" class="size-4 inline" />
             </a>
         </div>

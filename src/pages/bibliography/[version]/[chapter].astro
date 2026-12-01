@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 /**
  * `/bibliography/<version>/<chapter>` - one chapter's sources.
  *
@@ -57,14 +58,14 @@ const firstSection = chapter.sections[0];
       {
         firstSection && (
           <a
-            href={`/chapters/${version}/${chapter.slug}/${firstSection.slug}`}
+            href={sitePath(`/chapters/${version}/${chapter.slug}/${firstSection.slug}`)}
             class="text-brand-600 hover:underline"
           >
             ← Back to the chapter
           </a>
         )
       }
-      <a href="/bibliography" class="text-brand-600 hover:underline">
+      <a href={sitePath("/bibliography")} class="text-brand-600 hover:underline">
         All sources across the Atlas →
       </a>
     </div>

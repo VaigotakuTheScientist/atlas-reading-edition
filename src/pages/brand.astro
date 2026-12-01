@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import Default from "@/layouts/Default.astro";
 import Section from "@/components/Section.astro";
 import SplitSection from "@/components/SplitSection.astro";
@@ -23,27 +24,27 @@ import { Icon } from "astro-icon/components";
     >
         <div slot="left" class="mt-8">
             <div class="flex items-center justify-center rounded-2xl border border-gray-200 p-8 bg-white mb-4">
-                <img src="/brand/lockup_color_20260131.svg" alt="Atlas lockup, color" class="h-12 w-auto" />
+                <img src={sitePath("/brand/lockup_color_20260131.svg")} alt="Atlas lockup, color" class="h-12 w-auto" />
             </div>
             <div class="flex items-center justify-center rounded-2xl bg-gray-900 p-8 mb-4">
-                <img src="/brand/lockup_white_20260131.svg" alt="Atlas lockup, white" class="h-12 w-auto" />
+                <img src={sitePath("/brand/lockup_white_20260131.svg")} alt="Atlas lockup, white" class="h-12 w-auto" />
             </div>
         </div>
         <div slot="right" class="mt-8">
             <div class="space-y-2">
-                <a href="/brand/lockup_color_20260131.svg" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/brand/lockup_color_20260131.svg")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>Lockup color SVG</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>
-                <a href="/brand/lockup_color_20260131.png" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/brand/lockup_color_20260131.png")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>Lockup color PNG</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>
-                <a href="/brand/lockup_white_20260131.svg" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/brand/lockup_white_20260131.svg")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>Lockup white SVG</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>
-                <a href="/brand/lockup_white_20260131.png" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/brand/lockup_white_20260131.png")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>Lockup white PNG</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>
@@ -67,29 +68,29 @@ import { Icon } from "astro-icon/components";
         <div slot="left" class="mt-8">
             <div class="grid grid-cols-2 gap-4">
                 <div class="flex items-center justify-center rounded-2xl border border-gray-200 p-8 bg-white">
-                    <img src="/brand/mark_color_20260323.svg" alt="Atlas mark, color" class="h-16 w-auto" />
+                    <img src={sitePath("/brand/mark_color_20260323.svg")} alt="Atlas mark, color" class="h-16 w-auto" />
                 </div>
                 <div class="flex items-center justify-center rounded-2xl bg-gray-900 p-8">
-                    <img src="/brand/mark_white_20260323.svg" alt="Atlas mark, white" class="h-16 w-auto" />
+                    <img src={sitePath("/brand/mark_white_20260323.svg")} alt="Atlas mark, white" class="h-16 w-auto" />
                 </div>
             </div>
             <p class="text-sm text-gray-500 mt-4">Do not alter, rotate, or recolor the logo beyond the provided variants.</p>
         </div>
         <div slot="right" class="mt-8">
             <div class="space-y-2">
-                <a href="/brand/mark_color_20260323.svg" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/brand/mark_color_20260323.svg")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>Mark color SVG</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>
-                <a href="/brand/mark_color_20260323.png" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/brand/mark_color_20260323.png")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>Mark color PNG</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>
-                <a href="/brand/mark_white_20260323.svg" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/brand/mark_white_20260323.svg")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>Mark white SVG</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>
-                <a href="/brand/mark_white_20260323.png" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/brand/mark_white_20260323.png")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>Mark white PNG</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>
@@ -264,7 +265,7 @@ import { Icon } from "astro-icon/components";
         </div>
         <div slot="right" class="mt-8">
             <div class="space-y-2 mb-6">
-                <a href="/noise.webp" download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
+                <a href={sitePath("/noise.webp")} download class="flex items-center justify-between px-3 py-2 text-sm text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors">
                     <span>noise.webp</span>
                     <Icon name="tabler:download" class="size-4 text-gray-400" />
                 </a>

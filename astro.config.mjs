@@ -3,11 +3,15 @@ import { defineConfig, envField, svgoOptimizer } from 'astro/config';
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
 
+const pagesUrl = process.env.ATLAS_PAGES_URL ? new URL(process.env.ATLAS_PAGES_URL) : null;
+const base = pagesUrl?.pathname.replace(/\/$/, '') || '/';
+
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://ai-safety-atlas.com',
+  site: pagesUrl?.origin ?? 'https://vaigotakuthescientist.github.io',
+  base,
   redirects: {
-    '/chapters': '/read',
+    '/chapters': base.replace(/\/$/, '') + '/read',
   },
   integrations: [icon()],
   image: {

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import type { Section, Chapter } from '@/textbook-loader';
 import { getTextbooks } from "@/lib/textbooks";
 
@@ -44,5 +45,5 @@ export async function getStaticPaths() {
 
 const { version, chapter, section } = Astro.props as { version: string; chapter: Chapter; section: Section };
 
-return Astro.redirect(`/chapters/${version}/${chapter.slug}/${section.slug}`, 301);
+return Astro.redirect(sitePath(`/chapters/${version}/${chapter.slug}/${section.slug}`), 301);
 ---

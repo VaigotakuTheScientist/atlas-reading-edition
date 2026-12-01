@@ -69,7 +69,8 @@ function pageCard(html: string): Card | undefined {
   }
 
   const pathname = new URL(canonical).pathname;
-  const expected = new URL(ogImagePath({ title, description, pathname, card }), canonical).href;
+  const base = process.env.ATLAS_PAGES_URL ? new URL(process.env.ATLAS_PAGES_URL).pathname.replace(/\/$/, '') : '';
+  const expected = new URL(base + ogImagePath({ title, description, pathname, card }), canonical).href;
   if (image !== expected || meta.get('twitter:image') !== image) {
     throw new Error(`Social image metadata does not match ${canonical}`);
   }

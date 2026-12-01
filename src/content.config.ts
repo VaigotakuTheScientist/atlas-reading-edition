@@ -18,6 +18,7 @@ import { TextbookLoader } from './textbook-loader/loader';
 import { indexTextbook } from './textbook-loader/algolia';
 import { logosLoader, organizationSchema } from '@foreview/ais-logos-astro';
 import { detectBuildMode } from './lib/build-mode';
+import { publishedChapterMedia } from './lib/published-media';
 
 const orgLogos = defineCollection({
   loader: logosLoader({
@@ -95,6 +96,19 @@ const textbooks = defineCollection({
       let textbook = await new TextbookLoader(GOOGLE_CREDENTIALS_BASE64 ?? null, edition, {
         cacheOnly: !mode.fetchFromGoogleDocs,
       }).load();
+
+      // Keep the published media available in contributor builds without CDN credentials.
+      if (textbook.version === 'v1') {
+        for (const chapter of textbook.chapters) {
+          const published = publishedChapterMedia(chapter.number);
+          if (!published) continue;
+          chapter.pdfLink ??= published.pdf;
+          chapter.audioLink ??= published.audio;
+          for (const section of chapter.sections) {
+            section.audioLink ??= published.sections[section.number];
+          }
+        }
+      }
 
       if (mode.indexAlgolia && ALGOLIA_WRITE_KEY) {
         await indexTextbook(

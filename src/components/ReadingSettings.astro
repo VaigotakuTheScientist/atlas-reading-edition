@@ -1,0 +1,32 @@
+---
+interface Props {
+  id: string;
+  compact?: boolean;
+}
+
+const { id, compact = false } = Astro.props;
+---
+<button type="button" class="reading-settings-button" popovertarget={id} aria-label={compact ? 'Appearance' : 'Reading settings'} title={compact ? 'Appearance' : 'Reading settings'}>
+  <span aria-hidden="true">Aa</span>
+</button>
+<div id={id} popover="auto" class="reading-settings-panel">
+  <h2>{compact ? 'Appearance' : 'Reading settings'}</h2>
+  <label for={`${id}-theme`}>Theme</label>
+  <select id={`${id}-theme`} data-reading-setting="theme">
+    <option value="dark">Dark</option>
+    <option value="light">Light</option>
+    <option value="system">System</option>
+  </select>
+  {!compact && (
+    <>
+      <label for={`${id}-size`}>Text size <output for={`${id}-size`} data-reading-output="size">21 px</output></label>
+      <input type="range" id={`${id}-size`} min="17" max="28" value="21" data-reading-setting="size" />
+      <label for={`${id}-width`}>Column width</label>
+      <select id={`${id}-width`} data-reading-setting="width">
+        <option value="560">Narrow</option>
+        <option value="660" selected>Standard</option>
+        <option value="800">Wide</option>
+      </select>
+    </>
+  )}
+</div>

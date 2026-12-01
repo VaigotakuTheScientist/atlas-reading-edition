@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 interface Props {
   content: string;
   bold?: boolean;
@@ -19,7 +20,7 @@ if (underline) classes.push('underline');
 ---
 
 {link ? (
-  <a href={link} class:list={classes}>{content}</a>
+  <a href={sitePath(link)} class:list={classes}>{content}</a>
 ) : classes.length > 0 ? (
   <span class:list={classes}>{content}</span>
 ) : (

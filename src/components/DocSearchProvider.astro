@@ -1,15 +1,26 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import { PUBLIC_ALGOLIA_APP_ID, PUBLIC_ALGOLIA_SEARCH_KEY, PUBLIC_ALGOLIA_INDEX_NAME } from "astro:env/client";
+
+import { getLatestTextbook } from '@/lib/textbooks';
 
 const appId = PUBLIC_ALGOLIA_APP_ID
 const apiKey = PUBLIC_ALGOLIA_SEARCH_KEY
 const indexName = PUBLIC_ALGOLIA_INDEX_NAME || 'atlas-foreview'
+const textbook = await getLatestTextbook();
+const projectPath = sitePath('/');
+const sectionPaths = Object.fromEntries(textbook.chapters.flatMap(chapter =>
+  chapter.sections.map(section => [
+    `${chapter.number}.${section.number}`,
+    sitePath(`/chapters/${textbook.version}/${chapter.slug}/${section.slug}`),
+  ]),
+));
 ---
 
 <!-- Hidden container for DocSearch -->
 <div id="docsearch-container" class="hidden" aria-hidden="true" transition:persist="docsearch"></div>
 
-<script is:inline define:vars={{ appId, apiKey, indexName }}>
+<script is:inline define:vars={{ appId, apiKey, indexName, projectPath, sectionPaths }}>
 (function() {
   // Re-add CSS if removed by ClientRouter head swap
   if (!document.querySelector('link[href*="@docsearch/css"]')) {
@@ -31,6 +42,18 @@ const indexName = PUBLIC_ALGOLIA_INDEX_NAME || 'atlas-foreview'
       apiKey: apiKey,
       indexName: indexName,
       container: '#docsearch-container',
+      transformItems: function(items) {
+        return items.map(function(item) {
+          var url = new URL(item.url, 'https://ai-safety-atlas.com');
+          if (url.origin === 'https://ai-safety-atlas.com') {
+            // The published index can have a section's older slug.
+            var number = item.hierarchy?.lvl1?.match(/^\d+\.\d+\b/)?.[0];
+            var pathname = sectionPaths[number] || (projectPath.replace(/\/$/, '') + url.pathname);
+            url = new URL(pathname + url.search + url.hash, window.location.origin);
+          }
+          return { ...item, url: url.href };
+        });
+      },
       searchParameters: {
         hitsPerPage: 10,
       },
@@ -72,5 +95,35 @@ const indexName = PUBLIC_ALGOLIA_INDEX_NAME || 'atlas-foreview'
 
   .DocSearch-Hit[aria-selected="true"] a {
     background: rgb(37 99 235);
+  }
+
+  :root:not([data-theme='light']) .DocSearch-Container {
+    --docsearch-primary-color: var(--reader-accent);
+    --docsearch-text-color: var(--reader-ink);
+    --docsearch-muted-color: var(--reader-muted);
+    --docsearch-container-background: rgb(0 0 0 / 65%);
+    --docsearch-modal-background: var(--reader-paper);
+    --docsearch-footer-background: var(--reader-panel);
+    --docsearch-searchbox-background: var(--reader-panel);
+    --docsearch-searchbox-focus-background: var(--reader-panel);
+    --docsearch-hit-background: var(--reader-panel);
+    --docsearch-hit-color: var(--reader-ink);
+    --docsearch-hit-active-color: #fff;
+    --docsearch-hit-shadow: 0 0 0 1px var(--reader-line);
+    --docsearch-key-gradient: linear-gradient(var(--reader-panel), var(--reader-paper));
+  }
+
+  :root:not([data-theme='light']) .DocSearch-Modal {
+    --docsearch-primary-color: var(--reader-accent);
+    --docsearch-highlight-color: var(--reader-accent);
+    --docsearch-searchbox-shadow: inset 0 0 0 2px var(--reader-accent);
+  }
+
+  :root:not([data-theme='light']) .DocSearch-Hit-source {
+    color: var(--reader-muted);
+  }
+
+  :root:not([data-theme='light']) .DocSearch-Hit[aria-selected="true"] a {
+    background: #476342;
   }
 </style>

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 interface Props {
   opacity?: number
   class?: string
@@ -9,6 +10,6 @@ const { opacity = 0.5, class: className } = Astro.props
 
 <div
   class:list={["absolute inset-0 mix-blend-overlay pointer-events-none", className]}
-  style={`opacity: ${opacity}; background-image: url(/noise.webp); background-repeat: repeat;`}
+  style={`opacity: ${opacity}; background-image: url(${sitePath('/noise.webp')}); background-repeat: repeat;`}
   aria-hidden="true"
 ></div>

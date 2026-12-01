@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 interface Props {
   href: string;
   content: string;
@@ -7,4 +8,4 @@ interface Props {
 const { href, content } = Astro.props;
 ---
 
-<a href={href}>{content}</a>
+<a href={sitePath(href)}>{content}</a>

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'child_process';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, sep } from 'path';
+import config from '../../astro.config.mjs';
 
 // On Windows pnpm is a .cmd shim: execFileSync will not resolve it through
 // PATHEXT, and recent Node refuses to launch .cmd files without a shell.
@@ -109,7 +110,7 @@ describe('contributor build smoke test', () => {
       expect(html).toContain(`<meta name="twitter:image" content="${image}"`);
 
       const imageUrl = new URL(image!);
-      expect(imageUrl.origin).toBe('https://ai-safety-atlas.com');
+      expect(imageUrl.origin).toBe(new URL(config.site!).origin);
       const png = readFileSync(join(dist, imageUrl.pathname.slice(1)));
       expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
       expect(png.readUInt32BE(16)).toBe(1200);

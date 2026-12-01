@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/lib/site-path';
 import { getCollection } from "astro:content";
 
 interface Props {
@@ -21,7 +22,7 @@ const dimensions = logoVariant?.dimensions;
 
 {src && (
   <img
-    src={src}
+    src={sitePath(src)}
     alt={org?.data.name}
     class={className}
     width={dimensions?.width}
