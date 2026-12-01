@@ -21,12 +21,8 @@ const { id, compact = false } = Astro.props;
     <>
       <label for={`${id}-size`}>Text size <output for={`${id}-size`} data-reading-output="size">21 px</output></label>
       <input type="range" id={`${id}-size`} min="17" max="28" value="21" data-reading-setting="size" />
-      <label for={`${id}-width`}>Column width</label>
-      <select id={`${id}-width`} data-reading-setting="width">
-        <option value="560">Narrow</option>
-        <option value="660" selected>Standard</option>
-        <option value="800">Wide</option>
-      </select>
+      <label for={`${id}-width`}>Text width <output for={`${id}-width`} data-reading-output="width">660 px</output></label>
+      <input type="range" id={`${id}-width`} min="560" max="1500" step="20" value="660" data-reading-setting="width" />
     </>
   )}
 </div>
