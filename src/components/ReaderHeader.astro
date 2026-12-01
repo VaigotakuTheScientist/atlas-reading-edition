@@ -1,0 +1,23 @@
+---
+import { Icon } from 'astro-icon/components';
+import ReadingSettings from '@/components/ReadingSettings.astro';
+import SearchTrigger from '@/components/SearchTrigger.astro';
+import { sitePath } from '@/lib/site-path';
+
+interface Props {
+  atContents?: boolean;
+}
+
+const { atContents = false } = Astro.props;
+---
+<a class="reader-skip" href="#reader-content">Skip to {atContents ? 'contents' : 'reading'}</a>
+<header class="reader-topbar">
+  <a class="reader-wordmark" href={sitePath('/')}>AI Safety Atlas</a>
+  <nav class="reader-toolbar" aria-label="Reader">
+    {!atContents && <a class="reader-quiet-link" href={sitePath('/read/')}>Contents</a>}
+    <SearchTrigger class="reader-search">
+      <Icon name="tabler:search" class="size-5" />
+    </SearchTrigger>
+    <ReadingSettings id="reader-settings" />
+  </nav>
+</header>

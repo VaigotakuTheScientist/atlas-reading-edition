@@ -65,7 +65,7 @@ const audioSourceOptions = audioSources ? [
 const cbrUrl = audioSources?.cbr ? resolveSectionAudio(chapter.number, section.number, section.audioLink, { override: 'cbr' })?.audioUrl : undefined;
 const cdnUrl = audioSources?.cdn ? resolveSectionAudio(chapter.number, section.number, section.audioLink, { override: 'cdn' })?.audioUrl : undefined;
 
-let pageDescription = section.number === 1 ? chapter.meta.description : section.description
+const pageDescription = section.number === 1 ? chapter.meta.description : section.description
 
 function getSectionInfo(ref: SectionRef | null) {
     if (!ref) return null;
@@ -88,6 +88,9 @@ const chapterMarkdownUrl = sitePath(`/chapters/${version}/${chapter.slug}.md`);
 
 const lecture = resolveResource(chapter.meta.lecture);
 const paper = resolveResource(chapter.meta.paper);
+const headings = section.toc.filter(item => item.level === 2 || item.level === 3);
+const hasFootnotes = !!section.footnotes?.length;
+const hasOutline = headings.length > 0 || hasFootnotes;
 ---
 <Fragment set:html={`<!--
     AI Safety Atlas - the open textbook for AI Safety
@@ -112,60 +115,20 @@ const paper = resolveResource(chapter.meta.paper);
     description: pageDescription ?? '',
     audio: !!sectionAudio,
     edition: `Edition ${version.replace('v', '')}`,
-}} activeSection={section} textbook={textbook} markdownUrl={sectionMarkdownUrl} breadcrumbs={[
-    { text: `Chapter ${chapter.number}`, url: `/chapters/${version}/${chapter.slug}/${chapter.sections[0].slug}` },
-    { text: section.title, url: '#' }
-]}>
-
-    <div class="reader-text-frame reader-heading" slot="header">
-        <div>
-            <p data-narration-heading class="text-base/7 font-semibold text-gray-600">Chapter {chapter.number}: {chapter.title}</p>
-            <h1 data-narration-heading class="reader-title mt-2 text-gray-900 text-balance">{section.title}</h1>
-            {pageDescription && <p class="mt-6 text-lg font-medium text-pretty text-gray-700">{pageDescription}</p>}
-            <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-8">
-                <li class="flex items-center space-x-1 text-gray-600 text-sm">
-                    <Icon name="tabler:clock" class="size-5" />
-                    <span class="ml-1">
-                        {formatReadingTime(section.readingTimeInSeconds)}
-                    </span>
-                </li>
-                <li class="flex items-center space-x-1 text-gray-600 text-sm">
-                    <span>
-                        Written by {chapter.meta.authors.map(a => a.name).join(', ')}
-                    </span>
-                </li>
-            </ul>
-            {(() => {
-                const hasAudio = !!sectionAudio;
-                const isFirstSection = section.number === 1;
-
-                const hasVideo = isFirstSection && lecture;
-                return (
-                    <div class="media-tabs" data-media-tabs>
-                        {/* Tab bar */}
-                        <div class="media-tab-bar" role="tablist">
-                            <button role="tab" type="button" id="tab-audio" aria-selected="true" aria-controls="panel-audio" tabindex={0} class="media-tab" data-tab="audio">
-                                <Icon name="tabler:headphones" class="size-4" />
-                                Listen
-                            </button>
-                            <button role="tab" type="button" id="tab-resources" aria-selected="false" aria-controls="panel-resources" tabindex={-1} class="media-tab" data-tab="resources">
-                                <Icon name="tabler:download" class="size-4" />
-                                Download
-                            </button>
-                            {hasVideo && (
-                            <button role="tab" type="button" id="tab-video" aria-selected="false" aria-controls="panel-video" tabindex={-1} class="media-tab" data-tab="video">
-                                <Icon name="tabler:player-play" class="size-4" />
-                                Watch
-                            </button>
-                            )}
-                            <button role="tab" type="button" id="tab-report" aria-selected="false" aria-controls="panel-report" tabindex={-1} class="media-tab" data-tab="report">
-                                <Icon name="tabler:message-report" class="size-4" />
-                                Report problem
-                            </button>
-                        </div>
-
-                        {/* Audio panel */}
-                        <div role="tabpanel" id="panel-audio" aria-labelledby="tab-audio" class="media-panel" data-panel="audio">
+}}>
+    <header class="reader-heading" slot="header">
+        <p data-narration-heading class="reader-kicker">Chapter {chapter.number} · {chapter.title}</p>
+        <h1 data-narration-heading class="reader-title">{section.title}</h1>
+        <div class="reader-meta">
+            <span>{formatReadingTime(section.readingTimeInSeconds)} read</span>
+            {section.number === 1 && <span>{chapter.meta.authors.map(author => author.name).join(', ')}</span>}
+        </div>
+        {(sectionAudio || hasOutline) && (
+            <div class="reader-section-actions">
+                {sectionAudio && (
+                    <div class="if-js">
+                        <button type="button" class="reader-quiet-link" popovertarget="reader-listening">Listen</button>
+                        <div id="reader-listening" class="reader-popover reader-listening" popover="auto" aria-label="Listen to this section">
                             {audioSourceOptions.length > 0 && (
                             <div class="mb-3 flex items-center gap-1 text-[11px] text-gray-400" role="group" aria-label="Audio source (development only)" data-audio-source-switch>
                                 <span class="mr-1">source: <span data-audio-source-label>{sectionAudio ? sectionAudio.source : 'none'}</span></span>
@@ -183,133 +146,55 @@ const paper = resolveResource(chapter.meta.paper);
                                 ))}
                             </div>
                             )}
-                            {hasAudio ? (
                             <div id="inline-audio-player" class="space-y-3">
                                 <p id="inline-track-title" class="text-sm font-medium text-gray-900 truncate">{chapter.number}.{section.number} {section.title}</p>
                                 <div class="flex items-center gap-3">
-                                <button type="button" data-audio-listen class="shrink-0 p-2.5 bg-brand-600 text-white rounded-full hover:bg-brand-700 transition-colors shadow-sm cursor-pointer" title="Play/Pause">
-                                    <svg class="size-5 audio-icon-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16a1 1 0 0 0 1.524.852l13-8a1 1 0 0 0 0-1.704l-13-8A1 1 0 0 0 6 4"/></svg>
-                                    <svg class="size-5 audio-icon-pause hidden" viewBox="0 0 24 24"><path fill="currentColor" d="M9 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m8 0h-2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2"/></svg>
-                                </button>
-                                <div class="flex-1 min-w-0 space-y-1">
-                                    <div class="relative h-1.5 bg-gray-200 rounded-full cursor-pointer group" data-audio-seek="inline">
-                                        <div id="inline-progress-bar" class="absolute inset-y-0 left-0 bg-brand-600 rounded-full pointer-events-none" style="width: 0%"></div>
-                                        <div id="inline-progress-handle" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-brand-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style="left: 0%"></div>
+                                    <button type="button" data-audio-listen class="shrink-0 p-2.5 border border-gray-300 rounded-full text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer" title="Play/Pause">
+                                        <svg class="size-5 audio-icon-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16a1 1 0 0 0 1.524.852l13-8a1 1 0 0 0 0-1.704l-13-8A1 1 0 0 0 6 4"/></svg>
+                                        <svg class="size-5 audio-icon-pause hidden" viewBox="0 0 24 24"><path fill="currentColor" d="M9 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m8 0h-2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2"/></svg>
+                                    </button>
+                                    <div class="flex-1 min-w-0 space-y-1">
+                                        <div class="relative h-1.5 bg-gray-200 rounded-full cursor-pointer group" data-audio-seek="inline">
+                                            <div id="inline-progress-bar" class="absolute inset-y-0 left-0 bg-brand-600 rounded-full pointer-events-none" style="width: 0%"></div>
+                                            <div id="inline-progress-handle" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-brand-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style="left: 0%"></div>
+                                        </div>
+                                        <div class="flex justify-between text-xs text-gray-500 tabular-nums">
+                                            <span id="inline-time-current">0:00</span>
+                                            <span id="inline-time-duration">0:00</span>
+                                        </div>
                                     </div>
-                                    <div class="flex justify-between text-xs text-gray-500 tabular-nums">
-                                        <span id="inline-time-current">0:00</span>
-                                        <span id="inline-time-duration">0:00</span>
-                                    </div>
-                                </div>
-                                <select data-audio-speed class="audio-speed shrink-0">
-                                    <option value="0.5">0.5x</option>
-                                    <option value="0.75">0.75x</option>
-                                    <option value="1" selected>1x</option>
-                                    <option value="1.25">1.25x</option>
-                                    <option value="1.5">1.5x</option>
-                                    <option value="1.75">1.75x</option>
-                                    <option value="2">2x</option>
-                                </select>
+                                    <select aria-label="Playback speed" data-audio-speed class="audio-speed shrink-0">
+                                        <option value="0.5">0.5x</option>
+                                        <option value="0.75">0.75x</option>
+                                        <option value="1" selected>1x</option>
+                                        <option value="1.25">1.25x</option>
+                                        <option value="1.5">1.5x</option>
+                                        <option value="1.75">1.75x</option>
+                                        <option value="2">2x</option>
+                                    </select>
                                 </div>
                             </div>
-                            ) : (
-                            <p class="text-sm text-gray-500">Audio is not available for this section right now.</p>
-                            )}
                         </div>
-
-                        {/* Resources panel */}
-                        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" class="media-panel hidden" data-panel="resources">
-                            <ul class="space-y-2.5">
-                                {chapter.pdfLink && (
-                                <li class="flex items-center gap-2.5">
-                                    <span class="text-gray-400 text-xl leading-none">&bull;</span>
-                                    <Icon name="tabler:file-type-pdf" class="size-4.5 text-red-500 shrink-0" />
-                                    <a href={chapter.pdfLink} class="text-[15px] text-gray-700 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 hover:decoration-gray-500 transition-colors">Download chapter PDF</a>
-                                </li>
-                                )}
-                                {chapter.audioLink && (
-                                <li class="flex items-center gap-2.5">
-                                    <span class="text-gray-400 text-xl leading-none">&bull;</span>
-                                    <Icon name="tabler:headphones" class="size-4.5 text-brand-600 shrink-0" />
-                                    <a href={chapter.audioLink} class="text-[15px] text-gray-700 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 hover:decoration-gray-500 transition-colors">Download chapter audio</a>
-                                </li>
-                                )}
-                                <li class="flex items-center gap-2.5">
-                                    <span class="text-gray-400 text-xl leading-none">&bull;</span>
-                                    <Icon name="tabler:markdown" class="size-4.5 text-gray-500 shrink-0" />
-                                    <a href={chapterMarkdownUrl} download class="text-[15px] text-gray-700 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 hover:decoration-gray-500 transition-colors">Download chapter as markdown</a>
-                                </li>
-                                {paper && (
-                                <li class="flex items-center gap-2.5">
-                                    <span class="text-gray-400 text-xl leading-none">&bull;</span>
-                                    <Icon name="tabler:article" class="size-4.5 text-violet-600 shrink-0" />
-                                    <a href={paper.url} target="_blank" rel="noopener noreferrer" class="text-[15px] text-gray-700 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 hover:decoration-gray-500 transition-colors">Download research paper</a>
-                                    {paper.status === 'outdated' && <span class="text-xs text-amber-600">(outdated)</span>}
-                                </li>
-                                )}
-                            </ul>
-                        </div>
-
-                        {/* Video panel */}
-                        {hasVideo && (
-                        <div role="tabpanel" id="panel-video" aria-labelledby="tab-video" class="media-panel hidden" data-panel="video">
-                            <ul class="space-y-2.5">
-                                <li class="flex items-center gap-2.5">
-                                    <span class="text-gray-400 text-xl leading-none">&bull;</span>
-                                    <Icon name="cib:youtube" class="size-4.5 text-red-500 shrink-0" />
-                                    <a href={lecture!.url} target="_blank" rel="noopener noreferrer" class="text-[15px] text-gray-700 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 hover:decoration-gray-500 transition-colors">Watch lecture on YouTube</a>
-                                    {lecture!.status === 'outdated' && <span class="text-xs text-amber-600">(outdated)</span>}
-                                </li>
-                            </ul>
-                        </div>
-                        )}
-
-                        {/* Report panel */}
-                        <div role="tabpanel" id="panel-report" aria-labelledby="tab-report" class="media-panel hidden" data-panel="report">
-                            <form id="report-form" action="https://formspree.io/f/xeelnqbz" method="POST" class="space-y-3">
-                                <input type="hidden" name="page" value={`Chapter ${chapter.number}, Section ${section.number}: ${section.title}`} />
-                                <input type="hidden" name="url" value={sitePath(`/chapters/${version}/${chapter.slug}/${section.slug}`)} />
-                                <input type="hidden" name="version" value={version} />
-                                <input type="hidden" name="chapter" value={String(chapter.number)} />
-                                <input type="hidden" name="section" value={String(section.number)} />
-                                <input type="hidden" name="contentHash" value={chapter.contentHash} />
-                                <input type="hidden" name="userAgent" id="report-useragent" value="" />
-                                <input type="hidden" name="viewport" id="report-viewport" value="" />
-                                <input type="hidden" name="timestamp" id="report-timestamp" value="" />
-                                <input type="hidden" name="fullUrl" id="report-fullurl" value="" />
-                                <div>
-                                    <label for="report-email" class="block text-sm font-medium text-gray-700 mb-1">Your email <span class="text-red-500">*</span></label>
-                                    <input type="email" name="email" id="report-email" required placeholder="you@example.com" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-brand-600 focus:border-brand-600" />
-                                </div>
-                                <div>
-                                    <label for="report-message" class="block text-sm font-medium text-gray-700 mb-1">What's wrong? <span class="text-red-500">*</span></label>
-                                    <textarea name="message" id="report-message" required rows={3} placeholder="Describe the issue..." class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-brand-600 focus:border-brand-600 resize-y"></textarea>
-                                </div>
-                                <div class="flex items-center justify-between">
-                                    <p class="text-xs text-gray-500">We may contact you for follow-up. See our <a href={sitePath("/privacy-policy")} class="underline hover:text-gray-700">privacy policy</a>.</p>
-                                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors cursor-pointer">
-                                        <Icon name="tabler:send" class="size-4" />
-                                        Send
-                                    </button>
-                                </div>
-                            </form>
-                            <script>
-                                const form = document.getElementById('report-form');
-                                form?.addEventListener('submit', () => {
-                                    document.getElementById('report-useragent')!.setAttribute('value', navigator.userAgent);
-                                    document.getElementById('report-viewport')!.setAttribute('value', `${window.innerWidth}x${window.innerHeight}`);
-                                    document.getElementById('report-timestamp')!.setAttribute('value', new Date().toISOString());
-                                    document.getElementById('report-fullurl')!.setAttribute('value', window.location.href);
-                                });
-                            </script>
-                        </div>
-
                     </div>
-                );
-            })()}
-
-        </div>
-    </div>
+                )}
+                {hasOutline && (
+                    <div>
+                        <button type="button" class="reader-quiet-link" popovertarget="reader-outline">On this page</button>
+                        <nav id="reader-outline" class="reader-popover reader-outline" popover="auto" aria-label="On this page">
+                            <ul>
+                                {headings.map(item => (
+                                    <li class:list={{'reader-outline-subheading': item.level === 3}}>
+                                        <a href={`#${item.slug}`}>{item.title}</a>
+                                    </li>
+                                ))}
+                                {hasFootnotes && <li><a href="#footnotes">Footnotes</a></li>}
+                            </ul>
+                        </nav>
+                    </div>
+                )}
+            </div>
+        )}
+    </header>
 
     <article class="prose prose-figure:first:mt-0!" data-chapter-article>
         {section.nodes.map(node => <NodeRenderer node={node} />)}
@@ -349,46 +234,83 @@ const paper = resolveResource(chapter.meta.paper);
         </>
         )}
 
-        <SectionFeedback
-            version={version}
-            chapterNumber={chapter.number}
-            sectionNumber={section.number}
-            contentHash={chapter.contentHash}
-            isLastSection={isLastSection}
-        />
-
-        <nav class="not-prose mt-16 flex items-stretch rounded-2xl border border-gray-200 bg-white">
-            {prevInfo && (
-            <a href={sitePath(`/chapters/${version}/${prevInfo.chapter.slug}/${prevInfo.section.slug}`)} class="flex items-center gap-1 px-5 text-sm text-gray-600 hover:text-gray-900 transition-colors shrink-0">
-                <Icon name="tabler:chevron-left" class="size-3.5" />
-                <span>Previous</span>
-            </a>
-            )}
-
-            {nextInfo && (
-            <a href={sitePath(`/chapters/${version}/${nextInfo.chapter.slug}/${nextInfo.section.slug}`)} class="group flex-1 flex items-stretch rounded-xl bg-brand-600 hover:bg-brand-500 transition-colors min-w-0 m-1.5">
-                <div class="flex-1 flex items-center justify-end text-right px-5 py-3 min-w-0">
-                    <div class="min-w-0">
-                        <div class="text-sm font-medium text-white/80">{nextInfo.section.title}</div>
-                        {nextInfo.section.description && (
-                        <div class="text-xs text-white/60 line-clamp-1">{nextInfo.section.description}</div>
-                        )}
-                    </div>
-                </div>
-                <div class="flex items-center px-4 border-l border-white/20 my-2.5">
-                    <span class="flex items-center gap-1 text-sm font-medium text-white">
-                        Next
-                        <Icon name="tabler:chevron-right" class="size-3.5" />
-                    </span>
-                </div>
-            </a>
-            )}
-        </nav>
     </article>
-    <p class="reading-credit">
-        Reading edition of <a href={new URL(routePath(Astro.url.pathname), siteConfig.citationUrl)}>AI Safety Atlas</a>
-        by the French Center for AI Safety. <a href={sitePath("/reading-edition/")}>Credits and license</a>
-    </p>
+
+    <nav class="reader-neighbors" aria-label="Section navigation">
+        {prevInfo && (
+            <a rel="prev" href={sitePath(`/chapters/${version}/${prevInfo.chapter.slug}/${prevInfo.section.slug}`)}>
+                <span>Previous section</span>
+                {prevInfo.section.title}
+            </a>
+        )}
+        {nextInfo && (
+            <a rel="next" href={sitePath(`/chapters/${version}/${nextInfo.chapter.slug}/${nextInfo.section.slug}`)}>
+                <span>Next section</span>
+                {nextInfo.section.title}
+            </a>
+        )}
+    </nav>
+
+    <footer class="reader-footer">
+        <details class="reader-resources">
+            <summary>Resources and feedback</summary>
+            <ul class="reader-resource-links">
+                {chapter.pdfLink && <li><a href={chapter.pdfLink}>Download chapter PDF</a></li>}
+                {chapter.audioLink && <li><a href={chapter.audioLink}>Download chapter audio</a></li>}
+                <li><a href={chapterMarkdownUrl} download>Download chapter Markdown</a></li>
+                <li class="if-js">
+                    <button class="reader-quiet-link" type="button" data-copy-markdown data-markdown-url={sectionMarkdownUrl}>
+                        <span data-copy-label>Copy section Markdown</span>
+                    </button>
+                </li>
+                {section.number === 1 && lecture && (
+                    <li><a href={lecture.url}>Watch the lecture</a>{lecture.status === 'outdated' && ' (outdated)'}</li>
+                )}
+                {paper && <li><a href={paper.url}>Download research paper</a>{paper.status === 'outdated' && ' (outdated)'}</li>}
+            </ul>
+            <details class="reader-report">
+                <summary>Report a problem</summary>
+                <form id="report-form" action="https://formspree.io/f/xeelnqbz" method="POST" class="space-y-3">
+                    <input type="hidden" name="page" value={`Chapter ${chapter.number}, Section ${section.number}: ${section.title}`} />
+                    <input type="hidden" name="url" value={sitePath(`/chapters/${version}/${chapter.slug}/${section.slug}`)} />
+                    <input type="hidden" name="version" value={version} />
+                    <input type="hidden" name="chapter" value={String(chapter.number)} />
+                    <input type="hidden" name="section" value={String(section.number)} />
+                    <input type="hidden" name="contentHash" value={chapter.contentHash} />
+                    <input type="hidden" name="userAgent" id="report-useragent" value="" />
+                    <input type="hidden" name="viewport" id="report-viewport" value="" />
+                    <input type="hidden" name="timestamp" id="report-timestamp" value="" />
+                    <input type="hidden" name="fullUrl" id="report-fullurl" value="" />
+                    <div>
+                        <label for="report-email" class="block text-sm font-medium text-gray-700 mb-1">Your email <span class="text-red-500">*</span></label>
+                        <input type="email" name="email" id="report-email" required placeholder="you@example.com" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-brand-600 focus:border-brand-600" />
+                    </div>
+                    <div>
+                        <label for="report-message" class="block text-sm font-medium text-gray-700 mb-1">What's wrong? <span class="text-red-500">*</span></label>
+                        <textarea name="message" id="report-message" required rows={3} placeholder="Describe the issue..." class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-brand-600 focus:border-brand-600 resize-y"></textarea>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-gray-500">We may contact you for follow-up. See our <a href={sitePath("/privacy-policy")} class="underline hover:text-gray-700">privacy policy</a>.</p>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors cursor-pointer">
+                            <Icon name="tabler:send" class="size-4" />
+                            Send
+                        </button>
+                    </div>
+                </form>
+            </details>
+            <SectionFeedback
+                version={version}
+                chapterNumber={chapter.number}
+                sectionNumber={section.number}
+                contentHash={chapter.contentHash}
+                isLastSection={isLastSection}
+            />
+        </details>
+        <p class="reading-credit">
+            Reading edition of <a href={new URL(routePath(Astro.url.pathname), siteConfig.citationUrl)}>AI Safety Atlas</a>
+            by the French Center for AI Safety. <a href={sitePath('/reading-edition/')}>Credits and license</a>
+        </p>
+    </footer>
 
     {sectionAudio && (
     <div id="audio-page-data" class="hidden"
@@ -406,67 +328,4 @@ const paper = resolveResource(chapter.meta.paper);
     ></div>
     )}
 
-    <nav slot="toc" class="overflow-y-auto pt-6 pl-4 h-full">
-        <h2 class="text-sm font-semibold text-gray-700 mb-3">On this page</h2>
-        {section.toc.length > 0 ? (
-        <ul class="space-y-2">
-            {(() => {
-                let h2Count = 0;
-                return section.toc
-                    .filter(item => item.level === 2 || item.level === 3)
-                    .map(item => {
-                        if (item.level === 2) h2Count++;
-                        return (
-                            <li class={item.level === 3 ? "pl-3" : ""}>
-                                <a href={`#${item.slug}`} class="text-sm text-gray-600 hover:text-brand-600 transition-colors block">
-                                    {item.level === 2 ? `${h2Count}. ${item.title}` : item.title}
-                                </a>
-                            </li>
-                        );
-                    });
-            })()}
-            {section.footnotes && section.footnotes.length > 0 && (
-                <li class="mt-4">
-                    <a href="#footnotes" class="text-sm text-gray-600 hover:text-brand-600 transition-colors block">
-                        Footnotes
-                    </a>
-                </li>
-            )}
-        </ul>
-        ) : (
-        <p class="text-sm text-gray-500">This section has no headings.</p>
-        )}
-    </nav>
-
-    <nav slot="mobile-toc" class="mt-4 px-6 py-4 rounded-2xl bg-white">
-        <h2 class="text-sm font-semibold text-gray-700 mb-3">On this page</h2>
-        {section.toc.length > 0 ? (
-        <ul class="space-y-2">
-            {(() => {
-                let h2Count = 0;
-                return section.toc
-                    .filter(item => item.level === 2 || item.level === 3)
-                    .map(item => {
-                        if (item.level === 2) h2Count++;
-                        return (
-                            <li class={item.level === 3 ? "pl-3" : ""}>
-                                <a href={`#${item.slug}`} class="text-sm text-gray-600 hover:text-brand-600 transition-colors block">
-                                    {item.level === 2 ? `${h2Count}. ${item.title}` : item.title}
-                                </a>
-                            </li>
-                        );
-                    });
-            })()}
-            {section.footnotes && section.footnotes.length > 0 && (
-                <li class="mt-4">
-                    <a href="#footnotes" class="text-sm text-gray-600 hover:text-brand-600 transition-colors block">
-                        Footnotes
-                    </a>
-                </li>
-            )}
-        </ul>
-        ) : (
-        <p class="text-sm text-gray-500">This section has no headings.</p>
-        )}
-    </nav>
 </Reader>
